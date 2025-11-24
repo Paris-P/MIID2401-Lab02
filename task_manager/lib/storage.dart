@@ -82,6 +82,7 @@ class TaskStorage {
 
   Future<dynamic> loadTasks() async {}
 
+  // ignore: strict_top_level_inference
   Future<void> saveTasks(allTasks) async {}
 
   Future<void> simulateNetworkDelay() async {}

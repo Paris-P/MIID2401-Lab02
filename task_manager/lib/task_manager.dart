@@ -1,16 +1,79 @@
+import 'package:task_manager/exceptions.dart';
 import 'package:task_manager/result.dart';
 
 import 'task.dart';
-import 'exceptions.dart';
 
+// Manages collection of tasks
 class TaskManager {
-  get _taskIds => null;
+  // Private list of tasks - only accessible within class
+  final List<Task> _tasks = [];
 
-  get _taskMap => null;
+  // Private map for quick task lookup by ID
+  final Map<String, Task> _taskMap = {};
 
-  get allTasks => null;
+  // Set of task IDs for uniqueness checking
+  final Set<String> _taskIds = {};
 
-  // ... existing code ...
+  // Getter for all tasks - returns unmodifiable list
+  List<Task> get allTasks => List.unmodifiable(_tasks);
+
+  // Getter for pending tasks only
+  List<Task> get pendingTasks =>
+      _tasks.where((task) => !task.isCompleted).toList();
+
+  // Getter for completed tasks only
+  List<Task> get completedTasks =>
+      _tasks.where((task) => task.isCompleted).toList();
+
+  // Add a new task
+  bool addTask(Task task) {
+    // Check if task ID already exists
+    if (_taskIds.contains(task.id)) {
+      return false; // Task ID must be unique
+    }
+
+    _tasks.add(task);
+    _taskMap[task.id] = task;
+    _taskIds.add(task.id);
+    return true;
+  }
+
+  // Find task by ID - returns null if not found
+  Task? findTaskById(String id) {
+    return _taskMap[id];
+  }
+
+  // Remove task by ID
+  bool removeTask(String id) {
+    final task = _taskMap[id];
+    if (task == null) {
+      return false;
+    }
+
+    _tasks.remove(task);
+    _taskMap.remove(id);
+    _taskIds.remove(id);
+    return true;
+  }
+
+  // Get tasks due within specified days
+  List<Task> getTasksDueWithin(int days) {
+    final deadline = DateTime.now().add(Duration(days: days));
+    return _tasks.where((task) {
+      final due = task.dueDate;
+      return due != null && due.isBefore(deadline) && !task.isCompleted;
+    }).toList();
+  }
+
+  // Count tasks by status
+  Map<String, int> getTaskStats() {
+    return {
+      'total': _tasks.length,
+      'pending': pendingTasks.length,
+      'completed': completedTasks.length,
+      'overdue': _tasks.where((t) => t.isOverdue()).length,
+    };
+  }
 
   // Add task with exception on duplicate
   void addTaskOrThrow(Task task) {
@@ -23,7 +86,7 @@ class TaskManager {
       throw InvalidTaskDataException('title', 'Title cannot be empty');
     }
 
-    _taskIds.add(task);
+    _tasks.add(task);
     _taskMap[task.id] = task;
     _taskIds.add(task.id);
   }
@@ -35,7 +98,7 @@ class TaskManager {
     }
 
     final task = _taskMap[id]!;
-    _taskIds.remove(task);
+    _tasks.remove(task);
     _taskMap.remove(id);
     _taskIds.remove(id);
   }
@@ -49,8 +112,6 @@ class TaskManager {
     return task;
   }
 
-  void addTask(task) {}
-
   // Add task returning Result
   Result<Task> addTaskSafe(Task task) {
     try {
@@ -62,7 +123,7 @@ class TaskManager {
         return Failure('Task title cannot be empty');
       }
 
-      _taskIds.add(task);
+      _tasks.add(task);
       _taskMap[task.id] = task;
       _taskIds.add(task.id);
       return Success(task);
@@ -79,7 +140,7 @@ class TaskManager {
       }
 
       final task = _taskMap[id]!;
-      _taskIds.remove(task);
+      _tasks.remove(task);
       _taskMap.remove(id);
       _taskIds.remove(id);
       return Success('Task removed successfully');

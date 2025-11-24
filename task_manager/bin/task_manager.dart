@@ -2,7 +2,6 @@ import 'package:task_manager/result.dart';
 import 'package:task_manager/task.dart';
 import 'package:task_manager/task_manager.dart';
 
-import 'package:task_manager/storage.dart';
 
 // Make main async to use await
 Future<void> main(List<String> arguments) async {
