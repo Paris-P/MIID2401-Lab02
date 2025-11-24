@@ -1,0 +1,19 @@
+[
+  {
+    "type": "Task",
+    "id": "1",
+    "title": "Buy Groceries & Fruit",
+    "description": "Milk, Bread, Eggs",
+    "dueDate": null,
+    "isCompleted": true
+  },
+  {
+    "type": "PriorityTask",
+    "id": "2",
+    "title": "Finish Dart Project",
+    "description": "",
+    "dueDate": null,
+    "isCompleted": false,
+    "priority": 1
+  }
+]
